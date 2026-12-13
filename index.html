@@ -113,6 +113,38 @@
       color: var(--accent-bright);
     }
 
+    .session-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      background: rgba(49, 50, 62, 0.7);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      width: fit-content;
+    }
+
+    .session-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #9ca3af;
+    }
+
+    .session-pill.authed {
+      border-color: rgba(127, 73, 180, 0.55);
+      color: var(--text-primary);
+    }
+
+    .session-pill.authed .session-dot {
+      background: #a855f7;
+      box-shadow: 0 0 8px rgba(168, 85, 247, 0.75);
+    }
+
     /* Reactions widget */
     .reactions-box {
       width: 100%;
@@ -180,6 +212,51 @@
     .react-btn.voted .react-count {
       color: var(--text-primary);
       font-weight: 600;
+    }
+
+    /* Preview mode switcher */
+    .preview-box {
+      width: 100%;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .preview-switch {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+      background: rgba(20, 20, 20, 0.55);
+      padding: 4px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .preview-tab {
+      padding: 6px 8px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      cursor: pointer;
+      transition: background 0.18s ease, color 0.18s ease;
+    }
+
+    .preview-tab.active {
+      background: rgba(127, 73, 180, 0.32);
+      color: var(--text-primary);
+      font-weight: 600;
+    }
+
+    .preview-hint {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: rgba(191, 192, 209, 0.55);
+      line-height: 1.4;
     }
 
     /* Right column / Gaming widgets & Wall */
@@ -281,8 +358,9 @@
       white-space: nowrap;
     }
 
-    /* Steam-style Wall / Comments */
+    /* Steam-style Wall + Guest Blur Gate */
     .wall-card {
+      position: relative;
       background: rgba(30, 32, 44, 0.85);
       border: 1px solid var(--border);
       border-radius: var(--radius-md);
@@ -290,12 +368,180 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
+      overflow: hidden;
+    }
+
+    .wall-stage {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      transition: filter 0.25s ease, opacity 0.25s ease;
+    }
+
+    .wall-card.is-guest .wall-stage {
+      filter: blur(7px) saturate(0.75);
+      opacity: 0.45;
+      pointer-events: none;
+      user-select: none;
+    }
+
+    .guest-gate {
+      display: none;
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      padding: 20px;
+      background: radial-gradient(circle at 50% 45%, rgba(20, 20, 20, 0.72), rgba(20, 20, 20, 0.88));
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      gap: 12px;
+    }
+
+    .wall-card.is-guest .guest-gate {
+      display: flex;
+    }
+
+    .guest-gate-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      max-width: 400px;
+    }
+
+    .guest-gate-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      max-width: 380px;
+    }
+
+    .auth-providers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .auth-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(49, 50, 62, 0.85);
+      color: var(--text-primary);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .auth-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-bright);
+      background: rgba(127, 73, 180, 0.28);
+    }
+
+    .email-beta-box {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      width: 100%;
+      max-width: 380px;
+      margin-top: 2px;
+    }
+
+    .email-login-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      opacity: 0.55;
+    }
+
+    .email-login-input {
+      flex: 1;
+      padding: 8px 12px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: rgba(20, 20, 20, 0.7);
+      color: var(--text-muted);
+      font-family: "Inter", sans-serif;
+      font-size: 0.8rem;
+      outline: none;
+      cursor: not-allowed;
+    }
+
+    .email-beta-btn {
+      padding: 8px 13px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(49, 50, 62, 0.55);
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      font-weight: 500;
+      cursor: not-allowed;
+      white-space: nowrap;
+    }
+
+    .email-beta-note {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.68rem;
+      color: rgba(191, 192, 209, 0.65);
+      line-height: 1.35;
+    }
+
+    .auth-topbar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 11px;
+      background: rgba(49, 50, 62, 0.45);
+      border: 1px solid rgba(191, 192, 209, 0.1);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .wall-card:not(.is-guest) .auth-topbar {
+      display: flex;
+    }
+
+    .auth-user-tag {
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+
+    .signout-btn {
+      background: none;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      padding: 3px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: color 0.15s ease, border-color 0.15s ease;
+    }
+
+    .signout-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-bright);
     }
 
     .wall-form {
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
 
     .wall-inputs {
@@ -350,6 +596,41 @@
       cursor: not-allowed;
     }
 
+    .reply-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 7px 11px;
+      border-radius: 10px;
+      background: rgba(127, 73, 180, 0.18);
+      border: 1px solid rgba(127, 73, 180, 0.4);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      color: var(--text-primary);
+    }
+
+    .reply-banner.active {
+      display: flex;
+    }
+
+    .reply-cancel-btn {
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.74rem;
+      cursor: pointer;
+      padding: 2px 6px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .reply-cancel-btn:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+    }
+
     .wall-meta {
       display: flex;
       justify-content: space-between;
@@ -367,8 +648,8 @@
     .wall-list {
       display: flex;
       flex-direction: column;
-      gap: 8px;
-      max-height: 270px;
+      gap: 10px;
+      max-height: 360px;
       overflow-y: auto;
       padding-right: 4px;
     }
@@ -380,6 +661,12 @@
     .wall-list::-webkit-scrollbar-thumb {
       background: rgba(127, 73, 180, 0.35);
       border-radius: 999px;
+    }
+
+    .wall-thread {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
     }
 
     .wall-item {
@@ -406,10 +693,33 @@
       color: var(--accent-bright);
     }
 
+    .wall-right-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+    }
+
     .wall-date {
       font-family: "JetBrains Mono", monospace;
       font-size: 0.7rem;
       color: rgba(191, 192, 209, 0.55);
+    }
+
+    .reply-trigger {
+      background: none;
+      border: none;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      cursor: pointer;
+      padding: 1px 4px;
+      border-radius: 6px;
+      transition: color 0.15s ease, background 0.15s ease;
+    }
+
+    .reply-trigger:hover {
+      color: var(--accent-bright);
+      background: rgba(127, 73, 180, 0.15);
     }
 
     .wall-text {
@@ -418,15 +728,25 @@
       word-break: break-word;
     }
 
-    .wall-empty {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      text-align: center;
-      padding: 12px 0;
+    .wall-replies {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      margin-left: 16px;
+      padding-left: 12px;
+      border-left: 2px solid rgba(127, 73, 180, 0.35);
     }
 
-    /* Mobile layout */
+    .wall-reply-item {
+      padding: 8px 11px;
+      border-radius: 10px;
+      background: rgba(30, 32, 44, 0.78);
+      border: 1px solid rgba(191, 192, 209, 0.06);
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
     @media (max-width: 780px) {
       body {
         padding: 20px 14px;
@@ -444,6 +764,11 @@
         align-items: center;
         text-align: center;
         padding: 24px 18px;
+      }
+
+      .session-pill {
+        margin-left: auto;
+        margin-right: auto;
       }
 
       .reactions-row {
@@ -472,12 +797,21 @@
       .wall-submit {
         width: 100%;
       }
+
+      .email-login-row {
+        flex-direction: column;
+      }
+
+      .wall-replies {
+        margin-left: 8px;
+        padding-left: 10px;
+      }
     }
   </style>
 </head>
 <body>
   <main class="container">
-    <!-- Left column (PC) / Top centered block (Mobile) -->
+    <!-- Left column / Profile + Reactions + Layout Preview Toggle -->
     <aside class="profile-card">
       <div class="avatar-wrap">
         <img src="avatar.png" alt="Trixorion" />
@@ -486,6 +820,10 @@
       <div class="profile-info">
         <h1 class="name">trixorion</h1>
         <div class="handle">@trixorion</div>
+        <div class="session-pill" id="session-pill">
+          <span class="session-dot"></span>
+          <span id="session-label">guest mode</span>
+        </div>
       </div>
 
       <div class="reactions-box">
@@ -494,23 +832,33 @@
           <button class="react-btn" data-key="gg" onclick="sendReaction('gg', this)">
             <span>🔥</span>
             <span>gg</span>
-            <span class="react-count" id="count-gg">—</span>
+            <span class="react-count" id="count-gg">-</span>
           </button>
           <button class="react-btn" data-key="washere" onclick="sendReaction('washere', this)">
             <span>👀</span>
             <span>was here</span>
-            <span class="react-count" id="count-washere">—</span>
+            <span class="react-count" id="count-washere">-</span>
           </button>
           <button class="react-btn" data-key="based" onclick="sendReaction('based', this)">
             <span>⚡</span>
             <span>based</span>
-            <span class="react-count" id="count-based">—</span>
+            <span class="react-count" id="count-based">-</span>
           </button>
         </div>
       </div>
+
+      <!-- Layout mockup switcher (remove when wiring live Supabase Auth) -->
+      <div class="preview-box">
+        <div class="reactions-title">mockup state</div>
+        <div class="preview-switch">
+          <button type="button" class="preview-tab active" id="tab-guest" onclick="setMockMode('guest')">guest</button>
+          <button type="button" class="preview-tab" id="tab-authed" onclick="setMockMode('authed')">logged in</button>
+        </div>
+        <div class="preview-hint">toggle to inspect blurred guest wall vs unlocked state</div>
+      </div>
     </aside>
 
-    <!-- Right column (PC) / Bottom block (Mobile) -->
+    <!-- Right column / Gaming widgets + Wall -->
     <section class="content-col">
       <div>
         <div class="section-header">
@@ -563,43 +911,125 @@
         </div>
       </div>
 
-      <!-- Steam-style Wall / Guestbook -->
+      <!-- Steam-style Wall with Guest Blur Overlay -->
       <div>
         <div class="section-header">
           <span class="section-label">profile wall</span>
-          <span class="section-label" id="wall-counter"></span>
+          <span class="section-label" id="wall-counter">2 threads</span>
         </div>
 
-        <div class="wall-card">
-          <form class="wall-form" id="wall-form" onsubmit="submitWallPost(event)">
-            <div class="wall-inputs">
-              <input
-                class="wall-input"
-                type="text"
-                id="wall-author"
-                maxlength="24"
-                placeholder="nickname (optional)"
-                autocomplete="off"
-              />
-              <input
-                class="wall-input"
-                type="text"
-                id="wall-message"
-                maxlength="180"
-                placeholder="sign the wall... (max 180 chars)"
-                required
-                autocomplete="off"
-              />
-              <button class="wall-submit" type="submit" id="wall-submit">Post</button>
-            </div>
-            <div class="wall-meta">
-              <span class="wall-status" id="wall-status"></span>
-              <span id="wall-char-count">0/180</span>
-            </div>
-          </form>
+        <div class="wall-card is-guest" id="wall-card">
+          <!-- Guest Overlay -->
+          <div class="guest-gate" id="guest-gate">
+            <div class="guest-gate-title">if u wanna add a comment - just login bru</div>
+            <div class="guest-gate-sub">profile and reactions stay open in guest mode, sign in with Discord or GitHub to post</div>
 
-          <div class="wall-list" id="wall-list">
-            <div class="wall-empty">loading wall...</div>
+            <div class="auth-providers">
+              <button type="button" class="auth-btn" onclick="mockAuthAction('Discord')">
+                <span>💬</span>
+                <span>Discord</span>
+              </button>
+              <button type="button" class="auth-btn" onclick="mockAuthAction('GitHub')">
+                <span>🐙</span>
+                <span>GitHub</span>
+              </button>
+            </div>
+
+            <div class="email-beta-box">
+              <div class="email-login-row">
+                <input
+                  type="email"
+                  class="email-login-input"
+                  id="login-email"
+                  placeholder="email login (in testing)"
+                  disabled
+                  aria-disabled="true"
+                />
+                <button type="button" class="email-beta-btn" disabled aria-disabled="true">Email</button>
+              </div>
+              <div class="email-beta-note">email sign-in is in testing right now, please use Discord or GitHub</div>
+            </div>
+
+            <span class="wall-status" id="gate-status"></span>
+          </div>
+
+          <!-- Wall Stage (blurred for guests) -->
+          <div class="wall-stage" id="wall-stage">
+            <div class="auth-topbar">
+              <span>signed in as <span class="auth-user-tag" id="authed-handle">@guest_demo</span></span>
+              <button type="button" class="signout-btn" onclick="setMockMode('guest')">sign out</button>
+            </div>
+
+            <form class="wall-form" id="wall-form" onsubmit="submitMockPost(event)">
+              <div class="reply-banner" id="reply-banner">
+                <span id="reply-target-label">replying to @user</span>
+                <button type="button" class="reply-cancel-btn" onclick="cancelReply()">✕ cancel</button>
+              </div>
+
+              <div class="wall-inputs">
+                <input
+                  class="wall-input"
+                  type="text"
+                  id="wall-author"
+                  maxlength="24"
+                  placeholder="nickname (optional)"
+                  autocomplete="off"
+                />
+                <input
+                  class="wall-input"
+                  type="text"
+                  id="wall-message"
+                  maxlength="180"
+                  placeholder="sign the wall... (max 180 chars)"
+                  required
+                  autocomplete="off"
+                />
+                <button class="wall-submit" type="submit" id="wall-submit">Post</button>
+              </div>
+              <div class="wall-meta">
+                <span class="wall-status" id="wall-status"></span>
+                <span id="wall-char-count">0/180</span>
+              </div>
+            </form>
+
+            <div class="wall-list" id="wall-list">
+              <div class="wall-thread">
+                <div class="wall-item">
+                  <div class="wall-item-top">
+                    <span class="wall-author">@Q-cold</span>
+                    <div class="wall-right-meta">
+                      <span class="wall-date">14 Dec, 02:03</span>
+                      <button type="button" class="reply-trigger" onclick="startReply('Q-cold')">reply</button>
+                    </div>
+                  </div>
+                  <div class="wall-text">Давай я тебе надизайню сайт</div>
+                </div>
+                <div class="wall-replies">
+                  <div class="wall-reply-item">
+                    <div class="wall-item-top">
+                      <span class="wall-author">@trixorion</span>
+                      <div class="wall-right-meta">
+                        <span class="wall-date">14 Dec, 02:05</span>
+                      </div>
+                    </div>
+                    <div class="wall-text">звучит интересно, кидай идеи в дс</div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="wall-thread">
+                <div class="wall-item">
+                  <div class="wall-item-top">
+                    <span class="wall-author">@lol</span>
+                    <div class="wall-right-meta">
+                      <span class="wall-date">14 Dec, 01:59</span>
+                      <button type="button" class="reply-trigger" onclick="startReply('lol')">reply</button>
+                    </div>
+                  </div>
+                  <div class="wall-text">lol</div>
+                </div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -610,16 +1040,66 @@
     const SUPABASE_URL = "https://fouecuplxdewbjrrmhyy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_MHd42tIvHQtQkJ5XZDXGXw_zBbE7CHn";
     const STORAGE_PREFIX = "trixygame_supa_voted_";
-    const WALL_COOLDOWN_KEY = "trixygame_wall_last_post";
-    const WALL_COOLDOWN_MS = 60 * 1000;
-
     const HEADERS = {
       "apikey": SUPABASE_KEY,
       "Authorization": `Bearer ${SUPABASE_KEY}`,
       "Content-Type": "application/json"
     };
 
-    /* --- Reactions --- */
+    const wallCard = document.getElementById("wall-card");
+    const sessionPill = document.getElementById("session-pill");
+    const sessionLabel = document.getElementById("session-label");
+    const tabGuest = document.getElementById("tab-guest");
+    const tabAuthed = document.getElementById("tab-authed");
+    const gateStatus = document.getElementById("gate-status");
+    const authedHandle = document.getElementById("authed-handle");
+    const msgInput = document.getElementById("wall-message");
+    const charCounter = document.getElementById("wall-char-count");
+    const replyBanner = document.getElementById("reply-banner");
+    const replyTargetLabel = document.getElementById("reply-target-label");
+
+    function setMockMode(mode, handle = "@guest_demo") {
+      const isGuest = mode === "guest";
+      wallCard.classList.toggle("is-guest", isGuest);
+      tabGuest.classList.toggle("active", isGuest);
+      tabAuthed.classList.toggle("active", !isGuest);
+      sessionPill.classList.toggle("authed", !isGuest);
+      sessionLabel.textContent = isGuest ? "guest mode" : "authenticated";
+      authedHandle.textContent = handle;
+      gateStatus.textContent = "";
+      if (isGuest) cancelReply();
+    }
+
+    function mockAuthAction(provider) {
+      gateStatus.textContent = `mockup preview: ${provider} OAuth flow here`;
+      setTimeout(() => setMockMode("authed", `@${provider.toLowerCase()}_user`), 450);
+    }
+
+    function startReply(authorName) {
+      replyTargetLabel.textContent = `replying to @${authorName}`;
+      replyBanner.classList.add("active");
+      msgInput.placeholder = `reply to @${authorName}... (max 180 chars)`;
+      msgInput.focus();
+    }
+
+    function cancelReply() {
+      replyBanner.classList.remove("active");
+      msgInput.placeholder = "sign the wall... (max 180 chars)";
+    }
+
+    function submitMockPost(e) {
+      e.preventDefault();
+      const statusEl = document.getElementById("wall-status");
+      statusEl.textContent = "mockup preview: post will go to Supabase once wired";
+      msgInput.value = "";
+      charCounter.textContent = "0/180";
+      cancelReply();
+    }
+
+    msgInput.addEventListener("input", () => {
+      charCounter.textContent = `${msgInput.value.length}/180`;
+    });
+
     async function loadReactions() {
       ["gg", "washere", "based"].forEach((key) => {
         if (localStorage.getItem(`${STORAGE_PREFIX}${key}`)) {
@@ -633,7 +1113,6 @@
           headers: HEADERS
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
         const rows = await res.json();
         for (const row of rows) {
           const el = document.getElementById(`count-${row.key}`);
@@ -646,10 +1125,8 @@
 
     async function sendReaction(key, btn) {
       if (localStorage.getItem(`${STORAGE_PREFIX}${key}`) || btn.disabled) return;
-
       const countEl = document.getElementById(`count-${key}`);
       btn.disabled = true;
-
       try {
         const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_reaction`, {
           method: "POST",
@@ -657,11 +1134,8 @@
           body: JSON.stringify({ reaction_key: key })
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
         const newCount = await res.json();
-        if (typeof newCount === "number") {
-          countEl.textContent = newCount;
-        }
+        if (typeof newCount === "number") countEl.textContent = newCount;
         btn.classList.add("voted");
         localStorage.setItem(`${STORAGE_PREFIX}${key}`, "1");
       } catch (err) {
@@ -671,139 +1145,7 @@
       }
     }
 
-    /* --- Profile Wall --- */
-    const msgInput = document.getElementById("wall-message");
-    const charCounter = document.getElementById("wall-char-count");
-    const statusEl = document.getElementById("wall-status");
-
-    msgInput.addEventListener("input", () => {
-      charCounter.textContent = `${msgInput.value.length}/180`;
-    });
-
-    function formatWallDate(isoStr) {
-      const d = new Date(isoStr);
-      if (Number.isNaN(d.getTime())) return "";
-      return d.toLocaleDateString("en-GB", {
-        day: "2-digit",
-        month: "short"
-      }) + ", " + d.toLocaleTimeString("en-GB", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    function renderWallPosts(posts) {
-      const listEl = document.getElementById("wall-list");
-      const counterEl = document.getElementById("wall-counter");
-      listEl.innerHTML = "";
-
-      if (!posts || posts.length === 0) {
-        counterEl.textContent = "0 comments";
-        const empty = document.createElement("div");
-        empty.className = "wall-empty";
-        empty.textContent = "no comments yet — be the first to sign!";
-        listEl.appendChild(empty);
-        return;
-      }
-
-      counterEl.textContent = `${posts.length} recent`;
-
-      for (const post of posts) {
-        const item = document.createElement("div");
-        item.className = "wall-item";
-
-        const top = document.createElement("div");
-        top.className = "wall-item-top";
-
-        const author = document.createElement("span");
-        author.className = "wall-author";
-        author.textContent = `@${post.author || "anon"}`;
-
-        const date = document.createElement("span");
-        date.className = "wall-date";
-        date.textContent = formatWallDate(post.created_at);
-
-        const text = document.createElement("div");
-        text.className = "wall-text";
-        text.textContent = post.message;
-
-        top.appendChild(author);
-        top.appendChild(date);
-        item.appendChild(top);
-        item.appendChild(text);
-        listEl.appendChild(item);
-      }
-    }
-
-    async function loadWallPosts() {
-      try {
-        const res = await fetch(
-          `${SUPABASE_URL}/rest/v1/wall_posts?select=author,message,created_at&order=created_at.desc&limit=30`,
-          { headers: HEADERS }
-        );
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        const posts = await res.json();
-        renderWallPosts(posts);
-      } catch (err) {
-        console.error("Failed to load wall:", err);
-        document.getElementById("wall-list").innerHTML =
-          '<div class="wall-empty">could not load wall right now</div>';
-      }
-    }
-
-    async function submitWallPost(e) {
-      e.preventDefault();
-      statusEl.textContent = "";
-
-      const lastPost = Number(localStorage.getItem(WALL_COOLDOWN_KEY) || 0);
-      const diff = Date.now() - lastPost;
-      if (diff < WALL_COOLDOWN_MS) {
-        const waitSec = Math.ceil((WALL_COOLDOWN_MS - diff) / 1000);
-        statusEl.textContent = `wait ${waitSec}s before posting again`;
-        return;
-      }
-
-      const authorRaw = document.getElementById("wall-author").value.trim();
-      const messageRaw = msgInput.value.trim();
-      if (!messageRaw) return;
-
-      const author = (authorRaw || "anon").slice(0, 24);
-      const message = messageRaw.slice(0, 180);
-
-      const submitBtn = document.getElementById("wall-submit");
-      submitBtn.disabled = true;
-      submitBtn.textContent = "...";
-
-      try {
-        const res = await fetch(`${SUPABASE_URL}/rest/v1/wall_posts`, {
-          method: "POST",
-          headers: {
-            ...HEADERS,
-            "Prefer": "return=minimal"
-          },
-          body: JSON.stringify({ author, message })
-        });
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-        localStorage.setItem(WALL_COOLDOWN_KEY, String(Date.now()));
-        msgInput.value = "";
-        charCounter.textContent = "0/180";
-        statusEl.textContent = "posted!";
-        setTimeout(() => { statusEl.textContent = ""; }, 2500);
-
-        await loadWallPosts();
-      } catch (err) {
-        console.error("Failed to post:", err);
-        statusEl.textContent = "error sending comment";
-      } finally {
-        submitBtn.disabled = false;
-        submitBtn.textContent = "Post";
-      }
-    }
-
     loadReactions();
-    loadWallPosts();
   </script>
 </body>
 </html>
