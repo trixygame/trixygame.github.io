@@ -44,7 +44,7 @@
       display: flex;
       justify-content: center;
       align-items: center;
-      padding: 28px 18px;
+      padding: 32px 18px;
       line-height: 1.5;
     }
 
@@ -69,6 +69,8 @@
       gap: 18px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       backdrop-filter: blur(12px);
+      position: sticky;
+      top: 28px;
     }
 
     .avatar-wrap {
@@ -180,11 +182,19 @@
       font-weight: 600;
     }
 
-    /* Right column / Gaming widgets */
+    /* Right column / Gaming widgets & Wall */
     .content-col {
       display: flex;
       flex-direction: column;
-      gap: 20px;
+      gap: 24px;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+      padding: 0 2px;
     }
 
     .section-label {
@@ -193,8 +203,6 @@
       text-transform: uppercase;
       letter-spacing: 0.08em;
       color: var(--text-muted);
-      margin-bottom: 10px;
-      padding-left: 2px;
     }
 
     .tiles-grid {
@@ -207,7 +215,7 @@
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      min-height: 128px;
+      min-height: 124px;
       padding: 18px;
       border-radius: var(--radius-md);
       background: rgba(30, 32, 44, 0.85);
@@ -260,7 +268,7 @@
     .tile-title {
       font-size: 1.04rem;
       font-weight: 600;
-      margin-top: 16px;
+      margin-top: 14px;
     }
 
     .tile-sub {
@@ -271,6 +279,151 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+
+    /* Steam-style Wall / Comments */
+    .wall-card {
+      background: rgba(30, 32, 44, 0.85);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .wall-form {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .wall-inputs {
+      display: grid;
+      grid-template-columns: 145px 1fr auto;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .wall-input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(20, 20, 20, 0.65);
+      color: var(--text-primary);
+      font-family: "Inter", sans-serif;
+      font-size: 0.85rem;
+      outline: none;
+      transition: border-color 0.2s ease;
+    }
+
+    .wall-input::placeholder {
+      color: rgba(191, 192, 209, 0.45);
+    }
+
+    .wall-input:focus {
+      border-color: var(--accent-bright);
+    }
+
+    .wall-submit {
+      padding: 9px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-accent);
+      background: rgba(127, 73, 180, 0.28);
+      color: var(--text-primary);
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .wall-submit:hover:not(:disabled) {
+      background: rgba(127, 73, 180, 0.48);
+      transform: translateY(-1px);
+    }
+
+    .wall-submit:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .wall-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      padding: 0 2px;
+    }
+
+    .wall-status {
+      color: var(--accent-bright);
+    }
+
+    .wall-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 270px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .wall-list::-webkit-scrollbar {
+      width: 5px;
+    }
+
+    .wall-list::-webkit-scrollbar-thumb {
+      background: rgba(127, 73, 180, 0.35);
+      border-radius: 999px;
+    }
+
+    .wall-item {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(49, 50, 62, 0.42);
+      border: 1px solid rgba(191, 192, 209, 0.08);
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .wall-item-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .wall-author {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--accent-bright);
+    }
+
+    .wall-date {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.7rem;
+      color: rgba(191, 192, 209, 0.55);
+    }
+
+    .wall-text {
+      font-size: 0.86rem;
+      color: var(--text-primary);
+      word-break: break-word;
+    }
+
+    .wall-empty {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px 0;
     }
 
     /* Mobile layout */
@@ -287,6 +440,7 @@
       }
 
       .profile-card {
+        position: static;
         align-items: center;
         text-align: center;
         padding: 24px 18px;
@@ -309,6 +463,14 @@
 
       .tile-title {
         margin-top: 10px;
+      }
+
+      .wall-inputs {
+        grid-template-columns: 1fr;
+      }
+
+      .wall-submit {
+        width: 100%;
       }
     }
   </style>
@@ -351,7 +513,9 @@
     <!-- Right column (PC) / Bottom block (Mobile) -->
     <section class="content-col">
       <div>
-        <div class="section-label">gaming profiles</div>
+        <div class="section-header">
+          <span class="section-label">gaming profiles</span>
+        </div>
         <div class="tiles-grid">
           <a class="tile" href="https://discord.com/users/295842403212984320" target="_blank" rel="noopener noreferrer">
             <div class="tile-top">
@@ -398,6 +562,47 @@
           </a>
         </div>
       </div>
+
+      <!-- Steam-style Wall / Guestbook -->
+      <div>
+        <div class="section-header">
+          <span class="section-label">profile wall</span>
+          <span class="section-label" id="wall-counter"></span>
+        </div>
+
+        <div class="wall-card">
+          <form class="wall-form" id="wall-form" onsubmit="submitWallPost(event)">
+            <div class="wall-inputs">
+              <input
+                class="wall-input"
+                type="text"
+                id="wall-author"
+                maxlength="24"
+                placeholder="nickname (optional)"
+                autocomplete="off"
+              />
+              <input
+                class="wall-input"
+                type="text"
+                id="wall-message"
+                maxlength="180"
+                placeholder="sign the wall... (max 180 chars)"
+                required
+                autocomplete="off"
+              />
+              <button class="wall-submit" type="submit" id="wall-submit">Post</button>
+            </div>
+            <div class="wall-meta">
+              <span class="wall-status" id="wall-status"></span>
+              <span id="wall-char-count">0/180</span>
+            </div>
+          </form>
+
+          <div class="wall-list" id="wall-list">
+            <div class="wall-empty">loading wall...</div>
+          </div>
+        </div>
+      </div>
     </section>
   </main>
 
@@ -405,6 +610,8 @@
     const SUPABASE_URL = "https://fouecuplxdewbjrrmhyy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_MHd42tIvHQtQkJ5XZDXGXw_zBbE7CHn";
     const STORAGE_PREFIX = "trixygame_supa_voted_";
+    const WALL_COOLDOWN_KEY = "trixygame_wall_last_post";
+    const WALL_COOLDOWN_MS = 60 * 1000;
 
     const HEADERS = {
       "apikey": SUPABASE_KEY,
@@ -412,6 +619,7 @@
       "Content-Type": "application/json"
     };
 
+    /* --- Reactions --- */
     async function loadReactions() {
       ["gg", "washere", "based"].forEach((key) => {
         if (localStorage.getItem(`${STORAGE_PREFIX}${key}`)) {
@@ -463,7 +671,139 @@
       }
     }
 
+    /* --- Profile Wall --- */
+    const msgInput = document.getElementById("wall-message");
+    const charCounter = document.getElementById("wall-char-count");
+    const statusEl = document.getElementById("wall-status");
+
+    msgInput.addEventListener("input", () => {
+      charCounter.textContent = `${msgInput.value.length}/180`;
+    });
+
+    function formatWallDate(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short"
+      }) + ", " + d.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function renderWallPosts(posts) {
+      const listEl = document.getElementById("wall-list");
+      const counterEl = document.getElementById("wall-counter");
+      listEl.innerHTML = "";
+
+      if (!posts || posts.length === 0) {
+        counterEl.textContent = "0 comments";
+        const empty = document.createElement("div");
+        empty.className = "wall-empty";
+        empty.textContent = "no comments yet — be the first to sign!";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      counterEl.textContent = `${posts.length} recent`;
+
+      for (const post of posts) {
+        const item = document.createElement("div");
+        item.className = "wall-item";
+
+        const top = document.createElement("div");
+        top.className = "wall-item-top";
+
+        const author = document.createElement("span");
+        author.className = "wall-author";
+        author.textContent = `@${post.author || "anon"}`;
+
+        const date = document.createElement("span");
+        date.className = "wall-date";
+        date.textContent = formatWallDate(post.created_at);
+
+        const text = document.createElement("div");
+        text.className = "wall-text";
+        text.textContent = post.message;
+
+        top.appendChild(author);
+        top.appendChild(date);
+        item.appendChild(top);
+        item.appendChild(text);
+        listEl.appendChild(item);
+      }
+    }
+
+    async function loadWallPosts() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/wall_posts?select=author,message,created_at&order=created_at.desc&limit=30`,
+          { headers: HEADERS }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const posts = await res.json();
+        renderWallPosts(posts);
+      } catch (err) {
+        console.error("Failed to load wall:", err);
+        document.getElementById("wall-list").innerHTML =
+          '<div class="wall-empty">could not load wall right now</div>';
+      }
+    }
+
+    async function submitWallPost(e) {
+      e.preventDefault();
+      statusEl.textContent = "";
+
+      const lastPost = Number(localStorage.getItem(WALL_COOLDOWN_KEY) || 0);
+      const diff = Date.now() - lastPost;
+      if (diff < WALL_COOLDOWN_MS) {
+        const waitSec = Math.ceil((WALL_COOLDOWN_MS - diff) / 1000);
+        statusEl.textContent = `wait ${waitSec}s before posting again`;
+        return;
+      }
+
+      const authorRaw = document.getElementById("wall-author").value.trim();
+      const messageRaw = msgInput.value.trim();
+      if (!messageRaw) return;
+
+      const author = (authorRaw || "anon").slice(0, 24);
+      const message = messageRaw.slice(0, 180);
+
+      const submitBtn = document.getElementById("wall-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/wall_posts`, {
+          method: "POST",
+          headers: {
+            ...HEADERS,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ author, message })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        localStorage.setItem(WALL_COOLDOWN_KEY, String(Date.now()));
+        msgInput.value = "";
+        charCounter.textContent = "0/180";
+        statusEl.textContent = "posted!";
+        setTimeout(() => { statusEl.textContent = ""; }, 2500);
+
+        await loadWallPosts();
+      } catch (err) {
+        console.error("Failed to post:", err);
+        statusEl.textContent = "error sending comment";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Post";
+      }
+    }
+
     loadReactions();
+    loadWallPosts();
   </script>
 </body>
 </html>
