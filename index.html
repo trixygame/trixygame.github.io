@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Trixorion — Игровой профиль</title>
+  <title>trixorion's info</title>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link
@@ -115,6 +115,69 @@
       font-family: "JetBrains Mono", monospace;
       font-size: 0.85rem;
       color: var(--accent-bright);
+    }
+
+    /* Блок реакций */
+    .reactions-box {
+      width: 100%;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .reactions-title {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .reactions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .react-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 11px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: rgba(49, 50, 62, 0.55);
+      color: var(--text-primary);
+      font-family: "Inter", sans-serif;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .react-btn:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-bright);
+      background: rgba(96, 81, 155, 0.25);
+    }
+
+    .react-btn.voted {
+      border-color: var(--accent-bright);
+      background: rgba(127, 73, 180, 0.28);
+      box-shadow: 0 0 14px rgba(127, 73, 180, 0.22);
+    }
+
+    .react-count {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .react-btn.voted .react-count {
+      color: var(--text-primary);
+      font-weight: 600;
     }
 
     /* Правая колонка / Игровые виджеты */
@@ -229,6 +292,10 @@
         padding: 24px 18px;
       }
 
+      .reactions-row {
+        justify-content: center;
+      }
+
       .tiles-grid {
         grid-template-columns: 1fr;
         gap: 12px;
@@ -255,15 +322,36 @@
       </div>
 
       <div class="profile-info">
-        <h1 class="name">Trixorion</h1>
+        <h1 class="name">trixorion</h1>
         <div class="handle">@trixorion</div>
+      </div>
+
+      <div class="reactions-box">
+        <div class="reactions-title">leave a mark</div>
+        <div class="reactions-row">
+          <button class="react-btn" data-key="gg" onclick="sendReaction('gg', this)">
+            <span>🔥</span>
+            <span>gg</span>
+            <span class="react-count" id="count-gg">0</span>
+          </button>
+          <button class="react-btn" data-key="washere" onclick="sendReaction('washere', this)">
+            <span>👀</span>
+            <span>was here</span>
+            <span class="react-count" id="count-washere">0</span>
+          </button>
+          <button class="react-btn" data-key="based" onclick="sendReaction('based', this)">
+            <span>⚡</span>
+            <span>based</span>
+            <span class="react-count" id="count-based">0</span>
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- Правая колонка (ПК) / Нижняя часть (Мобила) -->
     <section class="content-col">
       <div>
-        <div class="section-label">Игровые профили</div>
+        <div class="section-label">gaming profiles</div>
         <div class="tiles-grid">
           <a class="tile" href="https://discord.com/users/295842403212984320" target="_blank" rel="noopener noreferrer">
             <div class="tile-top">
@@ -272,7 +360,7 @@
             </div>
             <div>
               <div class="tile-title">Discord</div>
-              <div class="tile-sub">trixorion</div>
+              <div class="tile-sub">9+ pings</div>
             </div>
           </a>
 
@@ -283,7 +371,7 @@
             </div>
             <div>
               <div class="tile-title">Steam</div>
-              <div class="tile-sub">id/trixorion</div>
+              <div class="tile-sub">just steam idk</div>
             </div>
           </a>
 
@@ -294,7 +382,7 @@
             </div>
             <div>
               <div class="tile-title">osu!mania</div>
-              <div class="tile-sub">mania-tracker.com</div>
+              <div class="tile-sub">osu mania player when</div>
             </div>
           </a>
 
@@ -305,12 +393,59 @@
             </div>
             <div>
               <div class="tile-title">Roblox</div>
-              <div class="tile-sub">users/275093772</div>
+              <div class="tile-sub">Oof!</div>
             </div>
           </a>
         </div>
       </div>
     </section>
   </main>
+
+  <script>
+    const NAMESPACE = "trixygame-github-io";
+    const KEYS = ["gg", "washere", "based"];
+
+    async function loadReactions() {
+      for (const key of KEYS) {
+        if (localStorage.getItem(`voted_${key}`)) {
+          const btn = document.querySelector(`.react-btn[data-key="${key}"]`);
+          if (btn) btn.classList.add("voted");
+        }
+        try {
+          const res = await fetch(`https://api.counterapi.dev/v1/${NAMESPACE}/${key}/`);
+          if (res.ok) {
+            const data = await res.json();
+            document.getElementById(`count-${key}`).textContent = data.count ?? 0;
+          }
+        } catch (e) {
+          // Если счётчик ещё не создан, остаётся 0
+        }
+      }
+    }
+
+    async function sendReaction(key, btn) {
+      if (localStorage.getItem(`voted_${key}`)) return;
+
+      const countEl = document.getElementById(`count-${key}`);
+      const current = parseInt(countEl.textContent, 10) || 0;
+      countEl.textContent = current + 1;
+      btn.classList.add("voted");
+      localStorage.setItem(`voted_${key}`, "1");
+
+      try {
+        const res = await fetch(`https://api.counterapi.dev/v1/${NAMESPACE}/${key}/up`);
+        if (res.ok) {
+          const data = await res.json();
+          if (typeof data.count === "number") {
+            countEl.textContent = data.count;
+          }
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+
+    loadReactions();
+  </script>
 </body>
 </html>
