@@ -57,7 +57,7 @@
       align-items: start;
     }
 
-    /* Левая колонка / Игровой профиль */
+    /* Left column / Gaming profile */
     .profile-card {
       background: linear-gradient(180deg, rgba(30, 32, 44, 0.92), rgba(20, 20, 20, 0.95));
       border: 1px solid var(--border);
@@ -91,12 +91,6 @@
       display: block;
     }
 
-    .avatar-placeholder {
-      width: 44px;
-      height: 44px;
-      color: var(--accent-bright);
-    }
-
     .profile-info {
       display: flex;
       flex-direction: column;
@@ -117,7 +111,7 @@
       color: var(--accent-bright);
     }
 
-    /* Блок реакций */
+    /* Reactions widget */
     .reactions-box {
       width: 100%;
       padding-top: 16px;
@@ -157,7 +151,7 @@
       transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    .react-btn:hover {
+    .react-btn:hover:not(.voted):not(:disabled) {
       transform: translateY(-2px);
       border-color: var(--accent-bright);
       background: rgba(96, 81, 155, 0.25);
@@ -167,6 +161,12 @@
       border-color: var(--accent-bright);
       background: rgba(127, 73, 180, 0.28);
       box-shadow: 0 0 14px rgba(127, 73, 180, 0.22);
+      cursor: default;
+    }
+
+    .react-btn:disabled {
+      opacity: 0.7;
+      cursor: wait;
     }
 
     .react-count {
@@ -180,7 +180,7 @@
       font-weight: 600;
     }
 
-    /* Правая колонка / Игровые виджеты */
+    /* Right column / Gaming widgets */
     .content-col {
       display: flex;
       flex-direction: column;
@@ -273,7 +273,7 @@
       white-space: nowrap;
     }
 
-    /* Мобильный вид: всё по центру */
+    /* Mobile layout */
     @media (max-width: 780px) {
       body {
         padding: 20px 14px;
@@ -315,7 +315,7 @@
 </head>
 <body>
   <main class="container">
-    <!-- Левая колонка (ПК) / Верхний блок по центру (Мобила) -->
+    <!-- Left column (PC) / Top centered block (Mobile) -->
     <aside class="profile-card">
       <div class="avatar-wrap">
         <img src="avatar.png" alt="Trixorion" />
@@ -332,23 +332,23 @@
           <button class="react-btn" data-key="gg" onclick="sendReaction('gg', this)">
             <span>🔥</span>
             <span>gg</span>
-            <span class="react-count" id="count-gg">0</span>
+            <span class="react-count" id="count-gg">—</span>
           </button>
           <button class="react-btn" data-key="washere" onclick="sendReaction('washere', this)">
             <span>👀</span>
             <span>was here</span>
-            <span class="react-count" id="count-washere">0</span>
+            <span class="react-count" id="count-washere">—</span>
           </button>
           <button class="react-btn" data-key="based" onclick="sendReaction('based', this)">
             <span>⚡</span>
             <span>based</span>
-            <span class="react-count" id="count-based">0</span>
+            <span class="react-count" id="count-based">—</span>
           </button>
         </div>
       </div>
     </aside>
 
-    <!-- Правая колонка (ПК) / Нижняя часть (Мобила) -->
+    <!-- Right column (PC) / Bottom block (Mobile) -->
     <section class="content-col">
       <div>
         <div class="section-label">gaming profiles</div>
@@ -402,46 +402,64 @@
   </main>
 
   <script>
-    const NAMESPACE = "trixygame-github-io";
-    const KEYS = ["gg", "washere", "based"];
+    const SUPABASE_URL = "https://fouecuplxdewbjrrmhyy.supabase.co";
+    const SUPABASE_KEY = "sb_publishable_MHd42tIvHQtQkJ5XZDXGXw_zBbE7CHn";
+    const STORAGE_PREFIX = "trixygame_supa_voted_";
+
+    const HEADERS = {
+      "apikey": SUPABASE_KEY,
+      "Authorization": `Bearer ${SUPABASE_KEY}`,
+      "Content-Type": "application/json"
+    };
 
     async function loadReactions() {
-      for (const key of KEYS) {
-        if (localStorage.getItem(`voted_${key}`)) {
+      ["gg", "washere", "based"].forEach((key) => {
+        if (localStorage.getItem(`${STORAGE_PREFIX}${key}`)) {
           const btn = document.querySelector(`.react-btn[data-key="${key}"]`);
           if (btn) btn.classList.add("voted");
         }
-        try {
-          const res = await fetch(`https://api.counterapi.dev/v1/${NAMESPACE}/${key}/`);
-          if (res.ok) {
-            const data = await res.json();
-            document.getElementById(`count-${key}`).textContent = data.count ?? 0;
-          }
-        } catch (e) {
-          // Если счётчик ещё не создан, остаётся 0
+      });
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/reactions?select=key,count`, {
+          headers: HEADERS
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const rows = await res.json();
+        for (const row of rows) {
+          const el = document.getElementById(`count-${row.key}`);
+          if (el) el.textContent = row.count;
         }
+      } catch (err) {
+        console.error("Failed to load reactions:", err);
       }
     }
 
     async function sendReaction(key, btn) {
-      if (localStorage.getItem(`voted_${key}`)) return;
+      if (localStorage.getItem(`${STORAGE_PREFIX}${key}`) || btn.disabled) return;
 
       const countEl = document.getElementById(`count-${key}`);
-      const current = parseInt(countEl.textContent, 10) || 0;
-      countEl.textContent = current + 1;
-      btn.classList.add("voted");
-      localStorage.setItem(`voted_${key}`, "1");
+      btn.disabled = true;
 
       try {
-        const res = await fetch(`https://api.counterapi.dev/v1/${NAMESPACE}/${key}/up`);
-        if (res.ok) {
-          const data = await res.json();
-          if (typeof data.count === "number") {
-            countEl.textContent = data.count;
-          }
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/rpc/increment_reaction`, {
+          method: "POST",
+          headers: HEADERS,
+          body: JSON.stringify({ reaction_key: key })
+        });
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const newCount = await res.json();
+        if (typeof newCount === "number") {
+          countEl.textContent = newCount;
         }
-      } catch (e) {
-        console.error(e);
+        btn.classList.add("voted");
+        localStorage.setItem(`${STORAGE_PREFIX}${key}`, "1");
+      } catch (err) {
+        console.error("Failed to send reaction:", err);
+      } finally {
+        btn.disabled = false;
       }
     }
 
