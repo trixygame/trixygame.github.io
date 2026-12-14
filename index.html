@@ -214,51 +214,6 @@
       font-weight: 600;
     }
 
-    /* Preview mode switcher */
-    .preview-box {
-      width: 100%;
-      padding-top: 14px;
-      border-top: 1px solid var(--border);
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .preview-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 6px;
-      background: rgba(20, 20, 20, 0.55);
-      padding: 4px;
-      border-radius: 12px;
-      border: 1px solid var(--border);
-    }
-
-    .preview-tab {
-      padding: 6px 8px;
-      border-radius: 9px;
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.72rem;
-      cursor: pointer;
-      transition: background 0.18s ease, color 0.18s ease;
-    }
-
-    .preview-tab.active {
-      background: rgba(127, 73, 180, 0.32);
-      color: var(--text-primary);
-      font-weight: 600;
-    }
-
-    .preview-hint {
-      font-family: "JetBrains Mono", monospace;
-      font-size: 0.68rem;
-      color: rgba(191, 192, 209, 0.55);
-      line-height: 1.4;
-    }
-
     /* Right column / Gaming widgets & Wall */
     .content-col {
       display: flex;
@@ -811,7 +766,7 @@
 </head>
 <body>
   <main class="container">
-    <!-- Left column / Profile + Reactions + Layout Preview Toggle -->
+    <!-- Left column / Profile + Reactions -->
     <aside class="profile-card">
       <div class="avatar-wrap">
         <img src="avatar.png" alt="Trixorion" />
@@ -846,19 +801,9 @@
           </button>
         </div>
       </div>
-
-      <!-- Layout mockup switcher (remove when wiring live Supabase Auth) -->
-      <div class="preview-box">
-        <div class="reactions-title">mockup state</div>
-        <div class="preview-switch">
-          <button type="button" class="preview-tab active" id="tab-guest" onclick="setMockMode('guest')">guest</button>
-          <button type="button" class="preview-tab" id="tab-authed" onclick="setMockMode('authed')">logged in</button>
-        </div>
-        <div class="preview-hint">toggle to inspect blurred guest wall vs unlocked state</div>
-      </div>
     </aside>
 
-    <!-- Right column / Gaming widgets + Wall -->
+    <!-- Right column / Gaming widgets & Wall -->
     <section class="content-col">
       <div>
         <div class="section-header">
@@ -1049,8 +994,6 @@
     const wallCard = document.getElementById("wall-card");
     const sessionPill = document.getElementById("session-pill");
     const sessionLabel = document.getElementById("session-label");
-    const tabGuest = document.getElementById("tab-guest");
-    const tabAuthed = document.getElementById("tab-authed");
     const gateStatus = document.getElementById("gate-status");
     const authedHandle = document.getElementById("authed-handle");
     const msgInput = document.getElementById("wall-message");
@@ -1061,8 +1004,6 @@
     function setMockMode(mode, handle = "@guest_demo") {
       const isGuest = mode === "guest";
       wallCard.classList.toggle("is-guest", isGuest);
-      tabGuest.classList.toggle("active", isGuest);
-      tabAuthed.classList.toggle("active", !isGuest);
       sessionPill.classList.toggle("authed", !isGuest);
       sessionLabel.textContent = isGuest ? "guest mode" : "authenticated";
       authedHandle.textContent = handle;
