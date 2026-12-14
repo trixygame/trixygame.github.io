@@ -397,10 +397,15 @@
       transition: transform 0.15s ease, border-color 0.2s ease, background 0.2s ease;
     }
 
-    .auth-btn:hover {
+    .auth-btn:hover:not(:disabled) {
       transform: translateY(-2px);
       border-color: var(--accent-bright);
       background: rgba(127, 73, 180, 0.28);
+    }
+
+    .auth-btn:disabled {
+      opacity: 0.55;
+      cursor: wait;
     }
 
     .email-beta-box {
@@ -702,6 +707,14 @@
       gap: 3px;
     }
 
+    .wall-empty {
+      font-family: "JetBrains Mono", monospace;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      text-align: center;
+      padding: 12px 0;
+    }
+
     @media (max-width: 780px) {
       body {
         padding: 20px 14px;
@@ -856,11 +869,11 @@
         </div>
       </div>
 
-      <!-- Steam-style Wall with Guest Blur Overlay -->
+      <!-- Steam-style Wall with Real Supabase OAuth Gate -->
       <div>
         <div class="section-header">
           <span class="section-label">profile wall</span>
-          <span class="section-label" id="wall-counter">2 threads</span>
+          <span class="section-label" id="wall-counter"></span>
         </div>
 
         <div class="wall-card is-guest" id="wall-card">
@@ -870,11 +883,11 @@
             <div class="guest-gate-sub">profile and reactions stay open in guest mode, sign in with Discord or GitHub to post</div>
 
             <div class="auth-providers">
-              <button type="button" class="auth-btn" onclick="mockAuthAction('Discord')">
+              <button type="button" class="auth-btn" id="btn-discord" onclick="signInWithProvider('discord')">
                 <span>💬</span>
                 <span>Discord</span>
               </button>
-              <button type="button" class="auth-btn" onclick="mockAuthAction('GitHub')">
+              <button type="button" class="auth-btn" id="btn-github" onclick="signInWithProvider('github')">
                 <span>🐙</span>
                 <span>GitHub</span>
               </button>
@@ -901,11 +914,11 @@
           <!-- Wall Stage (blurred for guests) -->
           <div class="wall-stage" id="wall-stage">
             <div class="auth-topbar">
-              <span>signed in as <span class="auth-user-tag" id="authed-handle">@guest_demo</span></span>
-              <button type="button" class="signout-btn" onclick="setMockMode('guest')">sign out</button>
+              <span>signed in as <span class="auth-user-tag" id="authed-handle">@user</span></span>
+              <button type="button" class="signout-btn" onclick="signOutAuth()">sign out</button>
             </div>
 
-            <form class="wall-form" id="wall-form" onsubmit="submitMockPost(event)">
+            <form class="wall-form" id="wall-form" onsubmit="submitWallPost(event)">
               <div class="reply-banner" id="reply-banner">
                 <span id="reply-target-label">replying to @user</span>
                 <button type="button" class="reply-cancel-btn" onclick="cancelReply()">✕ cancel</button>
@@ -938,42 +951,7 @@
             </form>
 
             <div class="wall-list" id="wall-list">
-              <div class="wall-thread">
-                <div class="wall-item">
-                  <div class="wall-item-top">
-                    <span class="wall-author">@Q-cold</span>
-                    <div class="wall-right-meta">
-                      <span class="wall-date">14 Dec, 02:03</span>
-                      <button type="button" class="reply-trigger" onclick="startReply('Q-cold')">reply</button>
-                    </div>
-                  </div>
-                  <div class="wall-text">Давай я тебе надизайню сайт</div>
-                </div>
-                <div class="wall-replies">
-                  <div class="wall-reply-item">
-                    <div class="wall-item-top">
-                      <span class="wall-author">@trixorion</span>
-                      <div class="wall-right-meta">
-                        <span class="wall-date">14 Dec, 02:05</span>
-                      </div>
-                    </div>
-                    <div class="wall-text">звучит интересно, кидай идеи в дс</div>
-                  </div>
-                </div>
-              </div>
-
-              <div class="wall-thread">
-                <div class="wall-item">
-                  <div class="wall-item-top">
-                    <span class="wall-author">@lol</span>
-                    <div class="wall-right-meta">
-                      <span class="wall-date">14 Dec, 01:59</span>
-                      <button type="button" class="reply-trigger" onclick="startReply('lol')">reply</button>
-                    </div>
-                  </div>
-                  <div class="wall-text">lol</div>
-                </div>
-              </div>
+              <div class="wall-empty">loading wall...</div>
             </div>
           </div>
         </div>
@@ -981,66 +959,101 @@
     </section>
   </main>
 
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script>
     const SUPABASE_URL = "https://fouecuplxdewbjrrmhyy.supabase.co";
     const SUPABASE_KEY = "sb_publishable_MHd42tIvHQtQkJ5XZDXGXw_zBbE7CHn";
     const STORAGE_PREFIX = "trixygame_supa_voted_";
+    const WALL_COOLDOWN_KEY = "trixygame_wall_last_post";
+    const WALL_COOLDOWN_MS = 60 * 1000;
+
     const HEADERS = {
       "apikey": SUPABASE_KEY,
       "Authorization": `Bearer ${SUPABASE_KEY}`,
       "Content-Type": "application/json"
     };
 
+    const sbClient = window.supabase
+      ? window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY)
+      : null;
+
+    let currentSession = null;
+    let activeReplyTo = null; // { id, author }
+
     const wallCard = document.getElementById("wall-card");
     const sessionPill = document.getElementById("session-pill");
     const sessionLabel = document.getElementById("session-label");
     const gateStatus = document.getElementById("gate-status");
     const authedHandle = document.getElementById("authed-handle");
+    const authorInput = document.getElementById("wall-author");
     const msgInput = document.getElementById("wall-message");
     const charCounter = document.getElementById("wall-char-count");
+    const statusEl = document.getElementById("wall-status");
     const replyBanner = document.getElementById("reply-banner");
     const replyTargetLabel = document.getElementById("reply-target-label");
 
-    function setMockMode(mode, handle = "@guest_demo") {
-      const isGuest = mode === "guest";
-      wallCard.classList.toggle("is-guest", isGuest);
-      sessionPill.classList.toggle("authed", !isGuest);
-      sessionLabel.textContent = isGuest ? "guest mode" : "authenticated";
-      authedHandle.textContent = handle;
-      gateStatus.textContent = "";
-      if (isGuest) cancelReply();
+    function getProviderNick(user) {
+      if (!user) return "anon";
+      const meta = user.user_metadata || {};
+      const raw =
+        meta.user_name ||
+        meta.preferred_username ||
+        meta.full_name ||
+        meta.name ||
+        (user.email ? user.email.split("@")[0] : "user");
+      const cleaned = String(raw).replace(/^@+/, "").trim().slice(0, 24);
+      return cleaned || "user";
     }
 
-    function mockAuthAction(provider) {
-      gateStatus.textContent = `mockup preview: ${provider} OAuth flow here`;
-      setTimeout(() => setMockMode("authed", `@${provider.toLowerCase()}_user`), 450);
+    function applyAuthState(session) {
+      currentSession = session || null;
+      const isAuthed = Boolean(currentSession && currentSession.user);
+      wallCard.classList.toggle("is-guest", !isAuthed);
+      sessionPill.classList.toggle("authed", isAuthed);
+
+      if (isAuthed) {
+        const nick = getProviderNick(currentSession.user);
+        sessionLabel.textContent = `logged in as @${nick}`;
+        authedHandle.textContent = `@${nick}`;
+        if (!authorInput.value.trim()) {
+          authorInput.value = nick;
+        }
+        gateStatus.textContent = "";
+      } else {
+        sessionLabel.textContent = "guest mode";
+        authedHandle.textContent = "@user";
+        cancelReply();
+      }
     }
 
-    function startReply(authorName) {
-      replyTargetLabel.textContent = `replying to @${authorName}`;
-      replyBanner.classList.add("active");
-      msgInput.placeholder = `reply to @${authorName}... (max 180 chars)`;
-      msgInput.focus();
+    async function signInWithProvider(provider) {
+      if (!sbClient) {
+        gateStatus.textContent = "auth client failed to load";
+        return;
+      }
+      gateStatus.textContent = `redirecting to ${provider}...`;
+      const { error } = await sbClient.auth.signInWithOAuth({
+        provider,
+        options: {
+          redirectTo: window.location.origin + window.location.pathname
+        }
+      });
+      if (error) {
+        console.error("OAuth sign-in error:", error);
+        gateStatus.textContent = error.message || "sign-in failed";
+      }
     }
 
-    function cancelReply() {
-      replyBanner.classList.remove("active");
-      msgInput.placeholder = "sign the wall... (max 180 chars)";
+    async function signOutAuth() {
+      if (!sbClient) return;
+      const { error } = await sbClient.auth.signOut();
+      if (error) {
+        console.error("Sign-out error:", error);
+      }
+      applyAuthState(null);
     }
 
-    function submitMockPost(e) {
-      e.preventDefault();
-      const statusEl = document.getElementById("wall-status");
-      statusEl.textContent = "mockup preview: post will go to Supabase once wired";
-      msgInput.value = "";
-      charCounter.textContent = "0/180";
-      cancelReply();
-    }
-
-    msgInput.addEventListener("input", () => {
-      charCounter.textContent = `${msgInput.value.length}/180`;
-    });
-
+    /* --- Reactions --- */
     async function loadReactions() {
       ["gg", "washere", "based"].forEach((key) => {
         if (localStorage.getItem(`${STORAGE_PREFIX}${key}`)) {
@@ -1086,7 +1099,227 @@
       }
     }
 
+    /* --- Profile Wall + Replies --- */
+    msgInput.addEventListener("input", () => {
+      charCounter.textContent = `${msgInput.value.length}/180`;
+    });
+
+    function startReply(postId, authorName) {
+      activeReplyTo = { id: postId, author: authorName || "anon" };
+      replyTargetLabel.textContent = `replying to @${activeReplyTo.author}`;
+      replyBanner.classList.add("active");
+      msgInput.placeholder = `reply to @${activeReplyTo.author}... (max 180 chars)`;
+      msgInput.focus();
+    }
+
+    function cancelReply() {
+      activeReplyTo = null;
+      replyBanner.classList.remove("active");
+      msgInput.placeholder = "sign the wall... (max 180 chars)";
+    }
+
+    function formatWallDate(isoStr) {
+      const d = new Date(isoStr);
+      if (Number.isNaN(d.getTime())) return "";
+      return d.toLocaleDateString("en-GB", {
+        day: "2-digit",
+        month: "short"
+      }) + ", " + d.toLocaleTimeString("en-GB", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function createPostCard(post, isReply = false) {
+      const item = document.createElement("div");
+      item.className = isReply ? "wall-reply-item" : "wall-item";
+
+      const top = document.createElement("div");
+      top.className = "wall-item-top";
+
+      const author = document.createElement("span");
+      author.className = "wall-author";
+      author.textContent = `@${post.author || "anon"}`;
+
+      const rightMeta = document.createElement("div");
+      rightMeta.className = "wall-right-meta";
+
+      const date = document.createElement("span");
+      date.className = "wall-date";
+      date.textContent = formatWallDate(post.created_at);
+
+      rightMeta.appendChild(date);
+
+      if (!isReply) {
+        const replyBtn = document.createElement("button");
+        replyBtn.type = "button";
+        replyBtn.className = "reply-trigger";
+        replyBtn.textContent = "reply";
+        replyBtn.onclick = () => startReply(post.id, post.author);
+        rightMeta.appendChild(replyBtn);
+      }
+
+      const text = document.createElement("div");
+      text.className = "wall-text";
+      text.textContent = post.message;
+
+      top.appendChild(author);
+      top.appendChild(rightMeta);
+      item.appendChild(top);
+      item.appendChild(text);
+      return item;
+    }
+
+    function renderWallPosts(posts) {
+      const listEl = document.getElementById("wall-list");
+      const counterEl = document.getElementById("wall-counter");
+      listEl.innerHTML = "";
+
+      if (!posts || posts.length === 0) {
+        counterEl.textContent = "0 comments";
+        const empty = document.createElement("div");
+        empty.className = "wall-empty";
+        empty.textContent = "no comments yet, be the first to sign";
+        listEl.appendChild(empty);
+        return;
+      }
+
+      const topLevel = posts.filter((p) => p.parent_id == null);
+      const repliesByParent = new Map();
+
+      for (const p of posts) {
+        if (p.parent_id != null) {
+          if (!repliesByParent.has(p.parent_id)) {
+            repliesByParent.set(p.parent_id, []);
+          }
+          repliesByParent.get(p.parent_id).push(p);
+        }
+      }
+
+      counterEl.textContent = `${topLevel.length} recent`;
+
+      for (const post of topLevel) {
+        const thread = document.createElement("div");
+        thread.className = "wall-thread";
+        thread.appendChild(createPostCard(post, false));
+
+        const childReplies = repliesByParent.get(post.id) || [];
+        if (childReplies.length > 0) {
+          childReplies.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+          const repliesBox = document.createElement("div");
+          repliesBox.className = "wall-replies";
+          for (const rep of childReplies) {
+            repliesBox.appendChild(createPostCard(rep, true));
+          }
+          thread.appendChild(repliesBox);
+        }
+
+        listEl.appendChild(thread);
+      }
+    }
+
+    async function loadWallPosts() {
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/wall_posts?select=id,parent_id,author,message,created_at&order=created_at.desc&limit=80`,
+          { headers: HEADERS }
+        );
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+
+        const posts = await res.json();
+        renderWallPosts(posts);
+      } catch (err) {
+        console.error("Failed to load wall:", err);
+        document.getElementById("wall-list").innerHTML =
+          '<div class="wall-empty">could not load wall right now</div>';
+      }
+    }
+
+    async function submitWallPost(e) {
+      e.preventDefault();
+      statusEl.textContent = "";
+
+      if (!currentSession || !currentSession.user) {
+        statusEl.textContent = "please sign in first";
+        return;
+      }
+
+      const lastPost = Number(localStorage.getItem(WALL_COOLDOWN_KEY) || 0);
+      const diff = Date.now() - lastPost;
+      if (diff < WALL_COOLDOWN_MS) {
+        const waitSec = Math.ceil((WALL_COOLDOWN_MS - diff) / 1000);
+        statusEl.textContent = `wait ${waitSec}s before posting again`;
+        return;
+      }
+
+      const authorRaw = authorInput.value.trim();
+      const messageRaw = msgInput.value.trim();
+      if (!messageRaw) return;
+
+      const fallbackNick = getProviderNick(currentSession.user);
+      const author = (authorRaw || fallbackNick).slice(0, 24);
+      const message = messageRaw.slice(0, 180);
+      const parent_id = activeReplyTo ? activeReplyTo.id : null;
+      const user_id = currentSession.user.id;
+
+      const submitBtn = document.getElementById("wall-submit");
+      submitBtn.disabled = true;
+      submitBtn.textContent = "...";
+
+      try {
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/wall_posts`, {
+          method: "POST",
+          headers: {
+            ...HEADERS,
+            "Authorization": `Bearer ${currentSession.access_token}`,
+            "Prefer": "return=minimal"
+          },
+          body: JSON.stringify({ author, message, parent_id, user_id })
+        });
+
+        if (!res.ok) {
+          const errBody = await res.text().catch(() => "");
+          console.error("Post rejected:", res.status, errBody);
+          statusEl.textContent = res.status === 401 || res.status === 403
+            ? "nickname blocked or auth expired"
+            : "error sending comment";
+          return;
+        }
+
+        localStorage.setItem(WALL_COOLDOWN_KEY, String(Date.now()));
+        msgInput.value = "";
+        charCounter.textContent = "0/180";
+        cancelReply();
+        statusEl.textContent = "posted!";
+        setTimeout(() => { statusEl.textContent = ""; }, 2500);
+
+        await loadWallPosts();
+      } catch (err) {
+        console.error("Failed to post:", err);
+        statusEl.textContent = "error sending comment";
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Post";
+      }
+    }
+
+    async function initAuth() {
+      if (!sbClient) {
+        applyAuthState(null);
+        return;
+      }
+
+      const { data: { session } } = await sbClient.auth.getSession();
+      applyAuthState(session);
+
+      sbClient.auth.onAuthStateChange((_event, session) => {
+        applyAuthState(session);
+      });
+    }
+
+    initAuth();
     loadReactions();
+    loadWallPosts();
   </script>
 </body>
 </html>
